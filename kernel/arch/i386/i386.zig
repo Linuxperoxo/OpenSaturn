@@ -113,21 +113,16 @@ pub const __SaturnArchDescription__: interfaces.arch.ArchDescription = .{
     },
 
     .overrider = interfaces.arch.ArchDescription.Overrider {
-        .modules = &[_]interfaces.arch.ArchDescription.ModuleOverrider {
+        .modules = &[_]interfaces.module.MenuconfigEntry {
             .{
-                .module = "ke_m_rootfs",
-                .value = .yes,
+                .module = "rootfs",
+                .value = 'y',
             },
 
             .{
-                .module = "ke_m_devfs",
-                .value = .yes,
+                .module = "devfs",
+                .value = 'y',
             },
-
-            .{
-                .module = "ke_m_fb",
-                .value = .yes,
-            }
         },
         .fusioners = null,
     },

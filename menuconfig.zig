@@ -3,14 +3,16 @@
 // │               Author: Linuxperoxo               │
 // └─────────────────────────────────────────────────┘
 
+const MenuconfigEntry: type = @import("lib/interfaces/module/module.zig").MenuconfigEntry;
+
 // possible values for modules:
 //   - y: module code is integrated into the kernel
 //   - n: module code is removed from the kernel
 
-pub const __SaturnModulesMenuconfig__ = [_]struct { module: []const u8, value: u8, } {
+pub const __SaturnModulesMenuconfig__ = [_]MenuconfigEntry {
     .{
         .module = "rootfs",
-        .value = 'n',
+        .value = 'y',
     },
 
     .{

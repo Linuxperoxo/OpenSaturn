@@ -5,7 +5,7 @@
 
 const types: type = @import("types.zig");
 
-const buildByteAllocator = @import("root").lib.kernel.alloc.sba.buildByteAllocator;
+const buildByteAllocator = @import("root").lib.kernel.allocation.sba.buildByteAllocator;
 
 pub const sba: type = struct {
     pub var allocator = buildByteAllocator(null, .{

@@ -1,15 +1,7 @@
 // ┌──────────────────────────────────────────────┐
-// │  (c) 2025 Linuxperoxo  •  FILE: types.zig    │
+// │  (c) 2025 Linuxperoxo  •  FILE: module.zig   │
 // │            Author: Linuxperoxo               │
 // └──────────────────────────────────────────────┘
 
-pub const Load: type = enum {
-    no,
-    yes,
-};
-
-pub const Menuconfig: type = struct {
-    ke_m_rootfs: Load,
-    ke_m_devfs: Load,
-    ke_m_fb: Load,
-};
+pub const Module: type = @import("Module.zig");
+pub const MenuconfigEntry: type = @import("MenuconfigEntry.zig");

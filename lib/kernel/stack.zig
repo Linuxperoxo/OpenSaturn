@@ -3,7 +3,7 @@
 // │            Author: Linuxperoxo               │
 // └──────────────────────────────────────────────┘
 
-const Allocator: type = @import("alloc/Allocator.zig");
+const Allocator: type = @import("allocation/Allocator.zig");
 const SinglyLinkedList: type = @import("SinglyLinkedList.zig");
 
 pub fn Stack(comptime T: type) type {

@@ -8,26 +8,41 @@ const interfaces: type = @import("root").interfaces;
 
 const Modsys: type = @This();
 const Module: type = interfaces.module.Module;
+const MenuconfigEntry: type = interfaces.module.MenuconfigEntry;
 const Allocator: type = lib.kernel.allocation.Allocator;
 const BitmapAllocator: type = lib.kernel.allocation.BitmapAllocator(8192);
-const ModsysMenuconfigResolver: type = @import("ModsysMenuconfigResolver.zig");
-const ModsysDependencyResolver: type = @import("ModsysDependencyResolver.zig");
+const ModsysMenuconfigResolver: type = @import("menuconfig_resolver.zig");
+const ModsysDependencyResolver: type = @import("dependency_resolver.zig");
+const ModsysArchResolver: type = @import("arch_resolver.zig");
 
-modules: []*const Module,
-bitmapAllocator: BitmapAllocator,
+modules: []const Module,
+menuconfig: []const MenuconfigEntry,
 
-pub fn init(allModules: []*const Module) Modsys {
+pub inline fn init(allModules: []const Module, allMenuconfigEntries: []const MenuconfigEntry) Modsys {
     return Modsys {
         .modules = allModules,
-        .bitmapAllocator = BitmapAllocator.init(),
+        .menuconfig = allMenuconfigEntries,
     };
 }
 
-pub fn run(self: *Modsys) void {
-    ModsysMenuconfigResolver.init(self.modules).resolver(self.bitmapAllocator.allocator())
+pub inline fn run(self: *const Modsys) void {
+    if (self.modules.len == 0) return;
 
+    const modulesResolved: ?[]const Module = comptime r: {
+        const ModsysArrayBuffer: type = @import("array_buffer.zig").ModsysArrayBuffer(Module,self.modules.len);
 
-    const modsysDependencyResolver: ModsysDependencyResolver = ModsysDependencyResolver.init(
+        const archModulesResolved: ModsysArrayBuffer = ModsysArchResolver.resolver(ModsysArrayBuffer, self.modules);
+        if(archModulesResolved.elems == 0) break :r null;
+        const menuconfigModulesResolved: ModsysArrayBuffer = ModsysMenuconfigResolver.resolver(ModsysArrayBuffer, archModulesResolved.buffer[0..archModulesResolved.elems], self.menuconfig);
+        if(menuconfigModulesResolved.elems == 0) break :r null;
+        const dependencyModulesResolved: ModsysArrayBuffer = ModsysDependencyResolver.resolver(ModsysArrayBuffer, menuconfigModulesResolved.buffer[0..menuconfigModulesResolved.elems]);
 
-    );
+        break :r dependencyModulesResolved.buffer[0..dependencyModulesResolved.elems];
+    };
+
+    if(modulesResolved == null) return;
+
+    inline for (modulesResolved.?) |module| {
+        @call(.never_inline, module.init, .{}) catch {};
+    }
 }

@@ -3,10 +3,8 @@
 // │                 Author: Linuxperoxo                  │
 // └──────────────────────────────────────────────────────┘
 
-const SinglyLinkedList: type = @import("SinglyLinkedList.zig");
-const Allocator: type = @import("allocation/Allocator.zig");
-const Stack: type = @import("stack.zig").Stack(*GraphVertex);
 const DependencyGraph: type = @This();
+const SinglyLinkedList: type = @import("SinglyLinkedList.zig");
 
 pub const GraphVertex: type = struct {
     data: *anyopaque,
@@ -21,14 +19,16 @@ pub const GraphEdge: type = struct {
     node: SinglyLinkedList.Node = SinglyLinkedList.Node.init(),
 };
 
-pub const DependencyGraphError: type = error {
+pub const Error: type = error {
     DependentNotFound,
     DependencyNotFound,
     CircularDependency,
+    DuplicateVertex,
+    DuplicateDependency,
+    DestinationWithInsufficientSize,
 };
 
 vertexList: SinglyLinkedList,
-stack: Stack,
 
 inline fn findVertexByData(self: *const DependencyGraph, data: *anyopaque) ?*GraphVertex {
     var it = self.vertexList.first;
@@ -43,30 +43,35 @@ inline fn findVertexByData(self: *const DependencyGraph, data: *anyopaque) ?*Gra
 pub fn init() DependencyGraph {
     return DependencyGraph {
         .vertexList = SinglyLinkedList.init(),
-        .stack = Stack.init(),
     };
 }
 
-pub fn addVertex(self: *DependencyGraph, data: *anyopaque, allocator: Allocator) Allocator.Error!void {
-    if(self.findVertexByData(data)) |_|
-        return;
-
-    const vertex: *GraphVertex = try allocator.create(GraphVertex);
+pub fn addVertex(self: *DependencyGraph, data: *anyopaque, vertex: *GraphVertex) Error!void {
+    if(self.findVertexByData(data)) |_| return Error.DuplicateVertex;
     vertex.* = .{
         .data = data,
         .open = true,
         .visiting = false,
-        .node = .{},
+        .node = SinglyLinkedList.Node.init(),
         .edges = SinglyLinkedList.init(),
     };
     self.vertexList.prepend(&vertex.node);
 }
 
-pub fn addDependency(self: *DependencyGraph, dependentData: *anyopaque, dependencyData: *anyopaque, allocator: Allocator) (DependencyGraphError || Allocator.Error)!void {
-    const dependentVertex: *GraphVertex = self.findVertexByData(dependentData) orelse return DependencyGraphError.DependentNotFound;
-    const dependencyVertex: *GraphVertex = self.findVertexByData(dependencyData) orelse return DependencyGraphError.DependencyNotFound;
+// NOTE: Currently, this struct uses preallocated internal objects, just like SinglyLinkedList. This is because
+// it is primarily used for compile-time Modsys resolution, where we cannot use the standard Allocator interface.
 
-    const edge: *GraphEdge = try allocator.create(GraphEdge);
+pub fn addDependency(self: *DependencyGraph, dependentData: *anyopaque, dependencyData: *anyopaque, edge: *GraphEdge) Error!void {
+    const dependentVertex: *GraphVertex = self.findVertexByData(dependentData) orelse return Error.DependentNotFound;
+    const dependencyVertex: *GraphVertex = self.findVertexByData(dependencyData) orelse return Error.DependencyNotFound;
+
+    var it = dependentVertex.edges.first;
+    while(it) |node| : (it = node.next) {
+    const depEdge = node.containerOf(GraphEdge);
+        if(depEdge.target == dependencyVertex)
+            return Error.DuplicateDependency;
+    }
+
     edge.* = .{
         .target = dependencyVertex,
         .node = SinglyLinkedList.Node.init(),
@@ -74,16 +79,24 @@ pub fn addDependency(self: *DependencyGraph, dependentData: *anyopaque, dependen
     dependentVertex.edges.prepend(&edge.node);
 }
 
-pub fn sliceInDependencyOrder(self: *DependencyGraph, allocator: Allocator) (DependencyGraphError || Allocator.Error)![]*anyopaque {
-    const sequenceSlice: []*anyopaque = try allocator.alloc(*anyopaque, self.vertexList.elems);
-    var sequenceSliceIndex: usize = 0;
+pub fn sliceInDependencyOrder(self: *DependencyGraph, dest: []*anyopaque) Error!void {
+    if(dest.len < self.vertexList.elems)
+        return Error.DestinationWithInsufficientSize;
 
+    var stack = [_]?*GraphVertex { null } ** self.vertexList.elems;
+    var stackIndex: usize = 0;
+    var sequenceSliceIndex: usize = 0;
     var vertexIt = self.vertexList.first;
     while(vertexIt) |node| : (vertexIt = vertexIt.?.next) {
         var currentVertex: ?*GraphVertex = node.containerOf(GraphVertex);
         while(currentVertex != null) {
             if(!currentVertex.?.open) {
-                currentVertex = self.stack.pop();
+                currentVertex = r: {
+                    if(stackIndex == 0)
+                        break :r null;
+                    stackIndex -= 1;
+                    break :r stack[stackIndex].?;
+                };
                 continue;
             }
 
@@ -92,12 +105,14 @@ pub fn sliceInDependencyOrder(self: *DependencyGraph, allocator: Allocator) (Dep
                 while(edgeIt) |edge| : (edgeIt = edgeIt.?.next) {
                     const vertex = edge.containerOf(GraphEdge).target;
 
-                    if(vertex.visiting)
-                        return DependencyGraphError.CircularDependency;
+                    if(vertex.visiting) return Error.CircularDependency;
 
                     if(!vertex.open) continue;
 
-                    try self.stack.push(currentVertex.?, allocator);
+                    {
+                        stack[stackIndex] = currentVertex.?;
+                        stackIndex += 1;
+                    }
 
                     currentVertex.?.visiting = true;
                     currentVertex = vertex;
@@ -105,14 +120,17 @@ pub fn sliceInDependencyOrder(self: *DependencyGraph, allocator: Allocator) (Dep
                     break :r {};
                 }
 
-                sequenceSlice[sequenceSliceIndex] = currentVertex.?.data;
+                dest[sequenceSliceIndex] = currentVertex.?.data;
                 currentVertex.?.open = false;
                 currentVertex.?.visiting = false;
                 sequenceSliceIndex += 1;
-                currentVertex = self.stack.pop();
+                currentVertex = y: {
+                    if(stackIndex == 0)
+                        break :y null;
+                    stackIndex -= 1;
+                    break :y stack[stackIndex].?;
+                };
             }
         }
     }
-
-    return sequenceSlice;
 }

@@ -17,8 +17,8 @@ pub fn BitmapAllocator(comptime size: comptime_int) type {
         initialized: bool,
 
         const vtable: Allocator.VTable = .{
-            .alloc = @ptrCast(alloc),
-            .free = @ptrCast(free),
+            .alloc = @ptrCast(&alloc),
+            .free = @ptrCast(&free),
         };
 
         pub fn init() Self {
@@ -64,6 +64,7 @@ pub fn BitmapAllocator(comptime size: comptime_int) type {
             return Allocator {
                 .private = self,
                 .vtable = &vtable,
+                .HostAllocator = Self,
             };
         }
     };

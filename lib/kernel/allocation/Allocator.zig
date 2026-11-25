@@ -5,6 +5,8 @@
 
 const meta: type = @import("root").lib.kernel.meta;
 
+const Allocator: type = @This();
+
 pub const Error: type = error{
     WithoutMemory,
     InternalError,
@@ -21,15 +23,13 @@ pub const VTable: type = struct {
 private: *anyopaque,
 vtable: *const VTable,
 
-const Self: type = @This();
-
 /// * alloc a slice of type []T containing "n" elements
-pub noinline fn alloc(self: *const Self, comptime T: type, n: usize) Error![]T {
+pub noinline fn alloc(self: *const Allocator, comptime T: type, n: usize) Error![]T {
     return @ptrCast(@alignCast(try @call(.auto, self.vtable.alloc, .{ self.private, @sizeOf(T) * n })));
 }
 
 /// * free a slice
-pub noinline fn free(self: *const Self, ptr: anytype) void {
+pub noinline fn free(self: *const Allocator, ptr: anytype) void {
     if (!comptime meta.isSlice(@TypeOf(ptr)))
         @compileError("\"fn free()\" expect a slice!");
 
@@ -37,12 +37,12 @@ pub noinline fn free(self: *const Self, ptr: anytype) void {
 }
 
 /// * alloc a single element pointer
-pub noinline fn create(self: *const Self, comptime T: type) Error!*T {
-    return @ptrCast(@alignCast(try @call(.auto, self.vtable.alloc, .{ self.private, @sizeOf(T) })));
+pub noinline fn create(self: *const Allocator, comptime T: type) Error!*T {
+    return @ptrCast(@alignCast(try @call(.auto, self.vtable.alloc, .{ self.private, @sizeOf(T) }).ptr));
 }
 
 /// * free a single element pointer
-pub noinline fn destroy(self: *const Self, ptr: anytype) void {
+pub noinline fn destroy(self: *const Allocator, ptr: anytype) void {
     if (!comptime meta.isSinglePointer(@TypeOf(ptr)))
         @compileError("\"fn destroy()\" expect a one element pointer!");
 
@@ -51,7 +51,7 @@ pub noinline fn destroy(self: *const Self, ptr: anytype) void {
 
 /// * readjusts the size of a slice
 /// * depending on the implementation, you can allocate a new slice and copy the old data, or just expand the old slice
-pub noinline fn resize(self: *const Self, ptr: anytype, new_size: usize) Error![]meta.child(@TypeOf(ptr)) {
+pub noinline fn resize(self: *const Allocator, ptr: anytype, new_size: usize) Error![]meta.child(@TypeOf(ptr)) {
     if (!comptime meta.isSlice(@TypeOf(ptr)))
         @compileError("\"fn resize()\" expect a slice!");
 

@@ -9,6 +9,7 @@
 pub const modules: type = @import("modules.zig");
 pub const menuconfig: type = @import("menuconfig.zig");
 pub const fusioners: type = @import("fusioners.zig");
+pub const modsys: type = @import("kernel/modsys/modsys.zig");
 pub const fusium: type = @import("kernel/fusium/core.zig");
 pub const decls: type = @import("kernel/decls.zig");
 pub const ar: type = @import("kernel/ar/ar.zig");
@@ -31,21 +32,15 @@ pub const core: type = opaque {
     pub const events: type = @import("kernel/core/events/events.zig");
 };
 
-pub const modsys: type = opaque {
-    pub const core: type = @import("kernel/modsys/modsys.zig");
-    pub const modules: type = @import("kernel/modsys/modules.zig");
-    pub const smll: type = @import("kernel/modsys/smll.zig");
-};
-
 pub const interfaces: type = opaque {
     pub const fusium: type = @import("kernel/fusium/fusium.zig");
-    pub const devices: type = @import("lib/interfaces/devices.zig");
-    pub const fs: type = @import("lib/interfaces/fs.zig");
-    pub const module: type = @import("lib/interfaces/module.zig");
-    pub const arch: type = @import("lib/interfaces/arch.zig");
-    pub const vfs: type = @import("lib/interfaces/vfs.zig");
-    pub const events: type = @import("lib/interfaces/events.zig");
-    pub const tests: type = @import("lib/interfaces/tests.zig");
+    pub const devices: type = @import("lib/interfaces/devices/devices.zig");
+    pub const fs: type = @import("lib/interfaces/fs/fs.zig");
+    pub const module: type = @import("lib/interfaces/module/module.zig");
+    pub const arch: type = @import("lib/interfaces/arch/arch.zig");
+    pub const vfs: type = @import("lib/interfaces/vfs/vfs.zig");
+    pub const events: type = @import("lib/interfaces/events/events.zig");
+    pub const tests: type = @import("lib/interfaces/tests/tests.zig");
 };
 
 pub const lib: type = opaque {
@@ -56,7 +51,7 @@ pub const lib: type = opaque {
         pub const meta: type = @import("lib/kernel/meta.zig");
         pub const linked_list: type = @import("lib/kernel/linked_list.zig"); // obsolete
         pub const binary_tree: type = @import("lib/kernel/binary_tree.zig"); // obsolete
-        pub const hash_table: type = @import("lib/kernel/hash_table.zig");
+        pub const hash_table: type = @import("lib/kernel/hash_table.zig"); // obsolete
         pub const writer: type = @import("lib/kernel/writer.zig");
         pub const sync: type = @import("lib/kernel/sync.zig");
         pub const stack: type = @import("lib/kernel/stack.zig");
@@ -67,7 +62,6 @@ pub const lib: type = opaque {
 };
 
 pub const config: type = opaque {
-    pub const modules: type = @import("config/modules/config.zig");
     pub const arch: type = @import("config/arch/config.zig");
     pub const compile: type = @import("config/compile/config.zig");
     pub const fusium: type = @import("config/fusium/config.zig");
