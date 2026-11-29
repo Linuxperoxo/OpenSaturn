@@ -62,6 +62,7 @@ pub const lib: type = opaque {
 };
 
 pub const config: type = opaque {
+    pub const boot: type = @import("config/boot/config.zig");
     pub const arch: type = @import("config/arch/config.zig");
     pub const compile: type = @import("config/compile/config.zig");
     pub const fusium: type = @import("config/fusium/config.zig");
