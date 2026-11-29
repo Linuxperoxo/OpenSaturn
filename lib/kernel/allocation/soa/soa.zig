@@ -10,8 +10,8 @@
 const mm: type = @import("root").mm;
 const config: type = @import("root").config;
 
-pub const Optimize: type = @import("soa/types.zig").Optimize;
-pub const Cache: type = @import("soa/types.zig").Cache;
+pub const Optimize: type = @import("types.zig").Optimize;
+pub const Cache: type = @import("types.zig").Cache;
 
 pub fn buildObjAllocator(
     comptime t: type,

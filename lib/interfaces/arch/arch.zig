@@ -5,6 +5,7 @@
 
 const modules: type = @import("root").config.modules;
 const fusium: type = @import("root").config.fusium;
+const interfaces: type = @import("root").interfaces;
 
 pub const Target: type = @TypeOf(@import("root").config.arch.options.target);
 
@@ -72,11 +73,6 @@ pub const ArchDescription: type = struct {
         ptr: *const anyopaque,
     };
 
-    pub const ModuleOverrider: type = struct {
-        module: []const u8,
-        value: modules.menuconfig.Load,
-    };
-
     pub const Fusium: type = struct {
         default: ?fusium.menuconfig.Load,
         overriders: []const FusiumOverrider,
@@ -88,7 +84,7 @@ pub const ArchDescription: type = struct {
     };
 
     pub const Overrider: type = struct {
-        modules: ?[]const ModuleOverrider,
+        modules: ?[]const interfaces.module.MenuconfigEntry,
         fusioners: ?Fusium,
     };
 };

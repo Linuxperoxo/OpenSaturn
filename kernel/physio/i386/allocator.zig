@@ -3,7 +3,7 @@
 // │            Author: Linuxperoxo                 │
 // └────────────────────────────────────────────────┘
 
-const memory: type = @import("root").lib.kernel.alloc.sba;
+const memory: type = @import("root").lib.kernel.allocation.sba;
 const types: type = @import("types.zig");
 
 pub const sba: type = struct {
