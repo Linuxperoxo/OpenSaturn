@@ -7,7 +7,6 @@ const interfaces: type = @import("root").interfaces;
 
 pub const saturn_especial_decls = [_][]const u8 {
     "__SaturnArchDescription__", // Descreve uma arch para o kernel
-    "__SaturnModuleDescription__", // Descreve um modulo para o kernel
     "__SaturnFusiumDescription__", // Descreve um fusioner para o kernel
     "__SaturnCSources__",
     "__SaturnCIncludes__",
@@ -15,7 +14,6 @@ pub const saturn_especial_decls = [_][]const u8 {
 
 pub const saturn_especial_decls_types = [_]type {
     interfaces.arch.ArchDescription,
-    interfaces.module.ModuleDescription,
     interfaces.fusium.FusiumDescription,
     []const[]const u8,
     []const[]const u8,
@@ -23,7 +21,6 @@ pub const saturn_especial_decls_types = [_]type {
 
 pub const DeclsOffset: type = enum {
     arch,
-    module,
     fusium,
     c_sources,
     c_includes,

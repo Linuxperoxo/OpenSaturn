@@ -1,13 +1,8 @@
 // ┌──────────────────────────────────────────────┐
-// │  (c) 2026 Linuxperoxo  •  FILE: tests.zig    │
+// │  (c) 2026 Linuxperoxo  •  FILE: runtime.zig  │
 // │            Author: Linuxperoxo               │
 // └──────────────────────────────────────────────┘
 
-pub const TestSuite: type = struct {
-    name: []const u8,
-    tests: []struct {
-        name: []const u8,
-        func: *const fn() anyerror!void,
-    },
-    keep_going: u1 = 0,
-};
+pub inline fn execRuntimeTests() void {
+    // TODO:
+}

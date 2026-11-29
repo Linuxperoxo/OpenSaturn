@@ -1,11 +1,10 @@
 // ┌──────────────────────────────────────────────┐
-// │  (c) 2026 Linuxperoxo  •  FILE: rtests.zig   │
+// │  (c) 2026 Linuxperoxo  •  FILE: tests.zig    │
 // │            Author: Linuxperoxo               │
 // └──────────────────────────────────────────────┘
 
-const tests: type = @import("root").interfaces.tests;
-
-/// --- SATURN RUNTIME TESTS ---
-pub const __SaturnRTests__ = [_]tests.TestSuite {
-    // Tests Location!
+pub const TestSuite: type = struct {
+    name: []const u8,
+    @"fn": *const fn() anyerror!void,
+    keep_going: u1 = 0, // only valid for runtime tests
 };

@@ -6,6 +6,7 @@
 
 const PageMapper: type = @import("PageMapper.zig");
 const PhysMemory: type = @import("PhysMemory.zig");
+const mmu: type = @import("mmu.zig");
 
 pub const AllocPage: type = struct {
     virtual: []u8,

@@ -1,11 +1,16 @@
 // ┌──────────────────────────────────────────────┐
-// │  (c) 2025 Linuxperoxo  •  FILE: alloc.zig    │
+// │  (c) 2026 Linuxperoxo  •  FILE: tests.zig    │
 // │            Author: Linuxperoxo               │
 // └──────────────────────────────────────────────┘
 
-// Alocadores de alto nivel construidos sobre o
-// gerenciador de paginas fornecido pela arquitetura.
+const tests: type = @import("root").interfaces.tests;
 
-pub const soa: type = @import("alloc/soa.zig");
-pub const sba: type = @import("alloc/sba.zig");
-pub const buddy: type = @import("alloc/buddy.zig");
+/// --- SATURN RUNTIME TESTS ---
+pub const __SaturnRTests__ = [_]tests.TestSuite {
+    // Runtime Tests Location!
+};
+
+/// --- SATURN COMPTIME TESTS ---
+pub const __SaturnCTests__ = [_]tests.TestSuite {
+    // Comptime Tests Location!
+};

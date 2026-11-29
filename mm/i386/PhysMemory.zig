@@ -4,7 +4,7 @@
 // └─────────────────────────────────────────────────┘
 
 const arch: type = @import("root").__SaturnArchImpl__.arch;
-const buddy: type = @import("root").lib.kernel.alloc.buddy;
+const buddy: type = @import("root").lib.kernel.allocation.buddy;
 
 const PhysMemory: type = @This();
 const PhysPageBuddy: type = buddy.BuddyAllocator(max_order);

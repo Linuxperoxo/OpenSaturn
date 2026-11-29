@@ -5,7 +5,7 @@
 
 const mm: type = @import("root").__SaturnArchImpl__.mm;
 const config: type = @import("root").config;
-const types: type = @import("sba/types.zig");
+const types: type = @import("types.zig");
 
 // === Saturn Byte Allocator ===
 
