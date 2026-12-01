@@ -79,5 +79,20 @@ com a complexidade de como integrá-lo ao kernel.
   - Facilitar a portabilidade do kernel para diferentes
     tipos de dispositivos.
 
-===================================================
+---------------------------------------------------
+       Documentação para desenvolvimento
+---------------------------------------------------
 
+  - docs/project/organization.md explica onde fica cada
+    parte do código e como conectar uma mudança nova;
+
+  - docs/arch/README.md mostra como a arquitetura escolhida
+    é organizada e registrada no kernel.
+
+  - docs/events/events.md explica como instalar eventos e
+    enviar mensagens; docs/events/listeners.md mostra os listeners;
+
+  - docs/modules/README.md explica o tipo Module, o registro
+    em modules.zig e a seleção feita pelo Modsys.
+
+===================================================
