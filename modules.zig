@@ -3,6 +3,8 @@
 // │            Author: Linuxperoxo               │
 // └──────────────────────────────────────────────┘
 
+const Module: type = @import("lib/interfaces/module/module.zig").Module;
+
 // Esse arquivo serve para o kernel detectar os modulos
 // que devem ser linkados a ele. Como o kernel nao depende
 // de nenhum modulo, se nao tiver um intermediario como esse,
@@ -14,12 +16,12 @@
 // Como criar modulos para o saturn?
 //  Para cria um modulo, alem de usar as interfaces pelo lib/saturn/interfaces/interfaces.zig, voce vai precisar
 //  adicionar uma declaraçao "__SaturnModuleDescription__" no arquivo do seu modulo, ele deve ser do tipo
-//  ModuleDescription_T. Feito isso, voce deve adicionar o arquivo com essas declaraçoes dentro de __SaturnAllMods__
+//  ModuleDescription. Feito isso, voce deve adicionar o arquivo com essas declaraçoes dentro de __SaturnAllMods__
 //  usando o @import()
 
 // --- SATURN MODULES ---
-pub const __SaturnAllMods__ = [_]type {
+pub const __SaturnAllMods__ = [_]Module {
     // Module Location!
-    @import("fs/rootfs/rootfs.zig"),
-    @import("fs/devfs/module.zig"),
+    @import("fs/rootfs/rootfs.zig").rootfs,
+    @import("fs/devfs/devfs.zig").devfs,
 };

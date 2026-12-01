@@ -6,58 +6,69 @@
 // Esse arquivo e responsavel por juntar todas as partes do
 // kernel em um unico arquivo
 
-const enable_obsolete: bool = false;
-
 pub const modules: type = @import("modules.zig");
+pub const menuconfig: type = @import("menuconfig.zig");
 pub const fusioners: type = @import("fusioners.zig");
+pub const modsys: type = @import("kernel/modsys/modsys.zig");
 pub const fusium: type = @import("kernel/fusium/core.zig");
-pub const supervisor: type = if(enable_obsolete) @import("kernel/supervisor/supervisor.zig") else @compileError("supervisor is obsolete"); // NOTE: Tmp Obsolete
 pub const decls: type = @import("kernel/decls.zig");
 pub const ar: type = @import("kernel/ar/ar.zig");
 pub const asl: type = @import("kernel/asl/asl.zig");
 pub const csl: type = @import("kernel/csl/csl.zig");
+pub const kparam: type = @import("kernel/kparam/kparam.zig");
 pub const codes: type = @import("codes.zig");
+pub const tests: type = @import("tests.zig");
 
-pub const core: type = struct {
+pub const testing: type = opaque {
+    pub const runtime: type = @import("kernel/testing/runtime.zig");
+    pub const @"comptime": type = @import("kernel/testing/comptime.zig");
+};
+
+pub const core: type = opaque {
     pub const module: type = @import("kernel/core/module/module.zig");
     pub const vfs: type = @import("kernel/core/vfs/vfs.zig");
     pub const devices: type = @import("kernel/core/devices/devices.zig");
     pub const fs: type = @import("kernel/core/fs/fs.zig");
-    pub const drivers: type = @import("kernel/core/drivers/drivers.zig");
     pub const events: type = @import("kernel/core/events/events.zig");
 };
 
-pub const modsys: type = struct {
-    pub const core: type = @import("kernel/modsys/modsys.zig");
-    pub const modules: type = @import("kernel/modsys/modules.zig");
-    pub const smll: type = @import("kernel/modsys/smll.zig");
-};
-
-pub const interfaces: type = struct {
+pub const interfaces: type = opaque {
     pub const fusium: type = @import("kernel/fusium/fusium.zig");
-    pub const devices: type = @import("lib/saturn/interfaces/devices.zig");
-    pub const fs: type = @import("lib/saturn/interfaces/fs.zig");
-    pub const module: type = @import("lib/saturn/interfaces/module.zig");
-    pub const arch: type = @import("lib/saturn/interfaces/arch.zig");
-    pub const vfs: type = @import("lib/saturn/interfaces/vfs.zig");
-    pub const drivers: type = @import("lib/saturn/interfaces/drivers.zig");
-    pub const events: type = @import("lib/saturn/interfaces/events.zig");
+    pub const devices: type = @import("lib/interfaces/devices/devices.zig");
+    pub const fs: type = @import("lib/interfaces/fs/fs.zig");
+    pub const module: type = @import("lib/interfaces/module/module.zig");
+    pub const arch: type = @import("lib/interfaces/arch/arch.zig");
+    pub const vfs: type = @import("lib/interfaces/vfs/vfs.zig");
+    pub const events: type = @import("lib/interfaces/events/events.zig");
+    pub const tests: type = @import("lib/interfaces/tests/tests.zig");
 };
 
-pub const lib: type = struct {
-    pub const saturn: type = struct {
-        pub const memory: type = @import("lib/saturn/kernel/memory/memory.zig");
-        pub const utils: type = @import("lib/saturn/kernel/utils/utils.zig");
+pub const lib: type = opaque {
+    pub const kernel: type = opaque {
+        pub const allocation: type = @import("lib/kernel/allocation/allocation.zig");
+        pub const fmt: type = @import("lib/kernel/fmt.zig");
+        pub const mem: type = @import("lib/kernel/mem.zig");
+        pub const meta: type = @import("lib/kernel/meta.zig");
+        pub const linked_list: type = @import("lib/kernel/linked_list.zig"); // obsolete
+        pub const binary_tree: type = @import("lib/kernel/binary_tree.zig"); // obsolete
+        pub const hash_table: type = @import("lib/kernel/hash_table.zig"); // obsolete
+        pub const writer: type = @import("lib/kernel/writer.zig");
+        pub const sync: type = @import("lib/kernel/sync.zig");
+        pub const stack: type = @import("lib/kernel/stack.zig");
+
+        pub const SinglyLinkedList: type = @import("lib/kernel/SinglyLinkedList.zig");
+        pub const DependencyGraph: type = @import("lib/kernel/DependencyGraph.zig");
     };
 };
 
-pub const config: type = struct {
-    pub const modules: type = @import("config/modules/config.zig");
+pub const config: type = opaque {
     pub const arch: type = @import("config/arch/config.zig");
     pub const compile: type = @import("config/compile/config.zig");
     pub const fusium: type = @import("config/fusium/config.zig");
-    pub const kernel: type = struct {
+    pub const kernel: type = opaque {
         pub const options: type = @import("config/kernel/options.zig");
         pub const mem: type = @import("config/kernel/segments.zig");
+        pub const kparam: type = @import("config/kernel/kparam.zig");
+        pub const test_suite: type = @import("config/kernel/test_suite.zig");
     };
 };
