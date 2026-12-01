@@ -5,17 +5,19 @@
 
 const saturn: type = @import("saturn");
 
-pub const __SaturnArchImpl__ = ar.arch_impl;
+pub const __SaturnArchImpl__ = r: {
+    const aisInstance: ais.Ais =  ais.Ais.init(&codes.__SaturnArchManifests__);
+    // TODO: ArchDescription export processing
+    break :r aisInstance.ManifestContainer(config.arch.options.target);
+};
 
 pub const core: type = saturn.core;
-pub const ar: type = saturn.ar;
 pub const interfaces: type = saturn.interfaces;
 // pub const supervisor: type = saturn.supervisor;
 pub const lib: type = saturn.lib;
 pub const config: type = saturn.config;
 pub const decls: type = saturn.decls;
 pub const fusioners: type = saturn.fusioners;
-pub const codes: type = saturn.codes;
 pub const tests: type = saturn.tests;
 pub const testing: type = saturn.testing;
 
@@ -24,9 +26,9 @@ pub const kparam: type = opaque {
     const paramsLoader = saturn.kparam.paramsLoader;
 };
 
+const codes: type = saturn.codes;
+const ais: type = saturn.ais;
 const fusium: type = saturn.fusium;
-const asl: type = saturn.asl;
-const csl: type = saturn.csl;
 const modules: type = saturn.modules;
 const menuconfig: type = saturn.menuconfig;
 const modsys: type = saturn.modsys;
@@ -52,11 +54,6 @@ comptime {
     @export(&saturnMain, .{
         .name = "saturn.main",
     });
-}
-
-comptime {
-    _ = asl; // verificamos a arch e exportamos suas labels
-    // _ = csl; // carregado c sources
 }
 
 fn saturnMain(kparams: *const packed struct { ptr: [*]const u8, len: usize }) callconv(.c) noreturn {
