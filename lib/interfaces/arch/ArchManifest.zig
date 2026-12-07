@@ -4,7 +4,7 @@
 // └───────────────────────────────────────────────────┘
 
 const ArchDescription: type = @import("ArchDescription.zig");
-const ArchTarget: type = @import("archTarget.zig").ArchTarget;
+const ArchTarget: type = @import("arch_target.zig").ArchTarget;
 
 pub const ExposedContainer: type = struct {
     name: []const u8,
@@ -13,5 +13,5 @@ pub const ExposedContainer: type = struct {
 };
 
 target: ArchTarget,
-archDescription: ArchDescription,
-exposedContainers: ?[]ExposedContainer = null,
+archContainer: type,
+exposedContainers: ?[]const ExposedContainer = null,

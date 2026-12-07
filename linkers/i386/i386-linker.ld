@@ -1,5 +1,6 @@
 OUTPUT_FORMAT(elf32-i386)
 /* OUTPUT_FORMAT(binary) */
+_start = .i386.entry;
 
 SECTIONS {
   /*

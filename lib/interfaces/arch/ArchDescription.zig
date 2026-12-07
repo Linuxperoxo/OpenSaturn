@@ -9,6 +9,6 @@ const ArchCodeImpl: type = @import("ArchCodeImpl.zig");
 const ArchExport: type = @import("ArchExport.zig");
 pub const ArchModuleOverrider: type = interfaces.module.MenuconfigEntry;
 
-impl: []ArchCodeImpl,
+impl: []const ArchCodeImpl,
 exports: ?ArchExport = null,
-modulesOverrider: ?[]ArchModuleOverrider = null,
+modulesOverrider: ?[]const ArchModuleOverrider = null,

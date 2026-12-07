@@ -3,15 +3,12 @@
 // │            Author: Linuxperoxo               │
 // └──────────────────────────────────────────────┘
 
-const root: type = @import("root");
-
-const entry: type = root.__SaturnArchImpl__.entry;
-const init: type = root.__SaturnArchImpl__.init;
-const interrupts: type = root.__SaturnArchImpl__.interrupts;
-const mm: type = root.__SaturnArchImpl__.mm;
-const physio: type = root.__SaturnArchImpl__.physio;
-
-const interfaces: type = root.interfaces;
+const interfaces: type = @import("root").interfaces;
+const entry: type = @import("entry/entry.zig");
+const init: type = @import("init/init.zig");
+const interrupts: type = @import("interrupts/interrupts.zig");
+const mm: type = @import("mm/mm.zig");
+const physio: type = @import("physio/physio.zig");
 
 pub const linker: type = @import("linker.zig");
 pub const sections: type = @import("sections.zig");
@@ -23,7 +20,7 @@ pub const @"i386": interfaces.arch.ArchDescription = .{
             .name = "i386 entry code",
             .maintainer = "Linuxperoxo",
             .label = ".i386.entry",
-            .entry = interfaces.arch.ArchCodeImpl.ArchCodeConv {
+            .code = interfaces.arch.ArchCodeImpl.ArchCodeConv {
                 .nakedNoreturn = &entry.entry,
             },
         },
@@ -32,7 +29,7 @@ pub const @"i386": interfaces.arch.ArchDescription = .{
             .name = "i386 init code",
             .maintainer = "Linuxperoxo",
             .label = ".i386.init",
-            .entry = interfaces.arch.ArchCodeImpl.ArchCodeConv {
+            .code = interfaces.arch.ArchCodeImpl.ArchCodeConv {
                 .c = &init.init,
             },
         },
@@ -41,7 +38,7 @@ pub const @"i386": interfaces.arch.ArchDescription = .{
             .name = "i386 interrupts code",
             .maintainer = "Linuxperoxo",
             .label = ".i386.interrupts",
-            .entry = interfaces.arch.ArchCodeImpl.ArchCodeConv {
+            .code = interfaces.arch.ArchCodeImpl.ArchCodeConv {
                 .c = &interrupts.idtInit,
             },
         },
@@ -50,7 +47,7 @@ pub const @"i386": interfaces.arch.ArchDescription = .{
             .name = "i386 mm code",
             .maintainer = "Linuxperoxo",
             .label = ".i386.mm",
-            .entry = interfaces.arch.ArchCodeImpl.ArchCodeConv {
+            .code = interfaces.arch.ArchCodeImpl.ArchCodeConv {
                 .c = &mm.mmuInit,
             },
         },
@@ -59,7 +56,7 @@ pub const @"i386": interfaces.arch.ArchDescription = .{
             .name = "i386 physio code",
             .maintainer = "Linuxperoxo",
             .label = ".i386.physio",
-            .entry = interfaces.arch.ArchCodeImpl.ArchCodeConv {
+            .code = interfaces.arch.ArchCodeImpl.ArchCodeConv {
                 .c = &physio.physioInit,
             },
         },

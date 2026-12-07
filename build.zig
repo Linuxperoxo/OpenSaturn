@@ -78,6 +78,22 @@ pub fn build(b: *std.Build) void {
             " linker error"
         );
     };
+
+    if (arch.options.target == .i386) {
+        const phys = @import("config/kernel/mem/phys.zig");
+        const virtual = @import("config/kernel/mem/virtual.zig");
+        const linker_symbols = std.fmt.allocPrint(
+            allocator,
+            "kernel_phys_address = 0x{x};\nkernel_text_virtual = 0x{x};\nkernel_data_virtual = 0x{x};\n",
+            .{ phys.kernel_phys, virtual.kernel_text, virtual.kernel_data },
+        ) catch {
+            @panic("i386 linker configuration error");
+        };
+        _ = file.write(linker_symbols) catch {
+            @panic("i386 linker configuration error");
+        };
+    }
+
     _ = file.write(@field(saturn_linkers, @tagName(arch.options.target))) catch {
         @panic(
             @tagName(arch.options.target) ++

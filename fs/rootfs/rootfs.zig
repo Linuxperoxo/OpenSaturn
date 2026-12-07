@@ -19,7 +19,7 @@ pub const rootfs: Module = .{
     .version = "0.1.0",
     .license = .gpl2_only,
     .type = .filesystem,
-    .targets = &[_]arch.Target {
+    .targets = &[_]arch.ArchTarget {
         .i386,
         .amd64,
         .arm,
