@@ -21,7 +21,7 @@ pub fn resolver(comptime ModsysArrayBuffer: type, modules: []const Module) Modsy
 
 // --------------------------------------------------------------------------------------------------
 
-inline fn moduleSupportThisArch(module: Module, toFindtarget: interfaces.arch.Target) bool {
+inline fn moduleSupportThisArch(module: Module, toFindtarget: interfaces.arch.ArchTarget) bool {
     for(module.targets) |moduleTarget| {
         if(moduleTarget == toFindtarget)
             return true;

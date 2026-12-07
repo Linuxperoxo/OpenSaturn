@@ -5,17 +5,13 @@
 
 const saturn: type = @import("saturn");
 
-pub const __SaturnArchImpl__ = ar.arch_impl;
-
 pub const core: type = saturn.core;
-pub const ar: type = saturn.ar;
 pub const interfaces: type = saturn.interfaces;
 // pub const supervisor: type = saturn.supervisor;
 pub const lib: type = saturn.lib;
 pub const config: type = saturn.config;
 pub const decls: type = saturn.decls;
 pub const fusioners: type = saturn.fusioners;
-pub const codes: type = saturn.codes;
 pub const tests: type = saturn.tests;
 pub const testing: type = saturn.testing;
 
@@ -24,12 +20,21 @@ pub const kparam: type = opaque {
     const paramsLoader = saturn.kparam.paramsLoader;
 };
 
+const codes: type = saturn.codes;
+const ais: type = saturn.ais;
 const fusium: type = saturn.fusium;
-const asl: type = saturn.asl;
-const csl: type = saturn.csl;
 const modules: type = saturn.modules;
 const menuconfig: type = saturn.menuconfig;
 const modsys: type = saturn.modsys;
+
+const aisInstance: ais.Ais =  ais.Ais.init(&codes.__SaturnArchManifests__);
+pub const arch = aisInstance.ManifestContainer(config.arch.options.target) {};
+pub const __SaturnArchImpl__ = arch;
+pub const __SaturnArchDescription__ = aisInstance.archDescriptionForTarget(config.arch.options.target);
+
+comptime {
+    aisInstance.exportArchSymbols(config.arch.options.target);
+}
 
 // Para obter mais detalhes de como funciona a inicializacao do
 // kernel voce pode olhar o arquivo kernel/loader.zig, nele vai ter toda
@@ -52,11 +57,6 @@ comptime {
     @export(&saturnMain, .{
         .name = "saturn.main",
     });
-}
-
-comptime {
-    _ = asl; // verificamos a arch e exportamos suas labels
-    // _ = csl; // carregado c sources
 }
 
 fn saturnMain(kparams: *const packed struct { ptr: [*]const u8, len: usize }) callconv(.c) noreturn {
@@ -87,14 +87,11 @@ fn saturnMain(kparams: *const packed struct { ptr: [*]const u8, len: usize }) ca
     // exported symbol collision, como resolver isso então? Simplemente usando o .never_inline
     // ou usando somente loader.SaturnArch, isso evita de criar um possivel .never_inline
     // implicito
-    @call(.always_inline, fusium.saturnFusiumLoader, .{ .before });
 
     // Depois da arquitetura resolver todos os seus detalhes, podemos iniciar
     // os modulos linkados ao kernel
     const modsysInstance: modsys.Modsys = comptime modsys.Modsys.init(&modules.__SaturnAllMods__, &menuconfig.__SaturnModulesMenuconfig__);
     modsysInstance.run();
-
-    @call(.always_inline, fusium.saturnFusiumLoader, .{ .after });
 
     // Executa funcoes de teste durante a compilacao
     @call(.compile_time, testing.@"comptime".execComptimeTests, .{});

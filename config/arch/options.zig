@@ -3,6 +3,6 @@
 // │            Author: Linuxperoxo               │
 // └──────────────────────────────────────────────┘
 
-const Target: type = @import("types.zig").Target;
+const ArchTarget: type = @import("../../lib/interfaces/arch/arch.zig").ArchTarget;
 
-pub const target: Target = .i386;
+pub const target: ArchTarget = .i386;

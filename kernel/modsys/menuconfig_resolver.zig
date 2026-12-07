@@ -3,11 +3,11 @@
 // │                     Author: Linuxperoxo                   │
 // └───────────────────────────────────────────────────────────┘
 
-const arch: type = @import("root").__SaturnArchImpl__.arch;
 const config: type = @import("root").config;
 const lib: type = @import("root").lib;
 const interfaces: type = @import("root").interfaces;
 const builtin: type = @import("std").builtin;
+const archDescription: interfaces.arch.ArchDescription = @import("root").__SaturnArchDescription__;
 
 const ModsysMenuconfigResolver: type = @This();
 const Allocator: type = lib.kernel.allocation.Allocator;
@@ -60,8 +60,8 @@ inline fn createMenuconfigStructType(modulesMenuconfigEntries: []const Menuconfi
 }
 
 inline fn resolveMenuconfigWithArchOverrider(comptime MenuconfigStruct: type, menuconfig: *MenuconfigStruct) void {
-    if(arch.__SaturnArchDescription__.overrider.modules != null) {
-        for(arch.__SaturnArchDescription__.overrider.modules.?) |architectureModuleOverrider| {
+    if(archDescription.modulesOverrider) |architectureModuleOverriders| {
+        for(architectureModuleOverriders) |architectureModuleOverrider| {
             if(@hasField(MenuconfigStruct, architectureModuleOverrider.module))
                 @field(menuconfig, architectureModuleOverrider.module) = architectureModuleOverrider.value;
         }
